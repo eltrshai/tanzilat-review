@@ -94,14 +94,23 @@ async function api(path,method,body){
   if(!r.ok)throw new Error(r.status);return await r.json()}finally{clearTimeout(tm)}}
 async function sync(){
   try{const d=await api('')||{};REV=d.reviews||{};USERS=d.users||{};LOG=d.log||{};ADDED=d.added||{};online=true}catch(e){online=false}
-  build()}
+  try{const o=await(await fetch(DB.replace('tanzilat_v2','tanzilat_app')+'/reviews.json')).json();if(o){OLDRAW=o;sv('rv_old',o)}}catch(e){OLDRAW=ld('rv_old')||OLDRAW}
+  mapOld();build()}
 function build(){
   ITEMS=DATA.items.concat(Object.entries(ADDED).map(([k,a])=>({i:'a_'+k,t:a.t,h:a.t,o:a.o||[],k:'',a:'',nw:1})));
   BY=new Map(ITEMS.map(x=>[String(x.i),x]))}
 const count=x=>x.o.reduce((n,o)=>n+(o[4]||1),0);
-function rev(i){const r=REV[i];if(r)return r.s==='none'?null:r;return DATA.prior[i]||null}
+function rev(i){const r=REV[i];if(r)return r.s==='none'?null:r;return OLD[i]||DATA.prior[i]||null}
+/* تصحيحات البرنامج القديم تُقرأ من قاعدته مباشرة (قراءة فقط) */
+let OLD={},OLDRAW={};
+function mapOld(){OLD={};const dan=new Set(DATA.dan);
+  Object.entries(OLDRAW).forEach(([k,r])=>{if(!r||(r.status!=='ok'&&r.status!=='warn'))return;const m=DATA.oldmap[k],c=DATA.chg[k];
+    if(m!=null)OLD[m]={s:r.status,n:r.note||r.reason||'',by:r.by||'',at:r.ts||0};
+    else if(c!=null)OLD[c]={s:'warn',n:'تغيّر عدد المواضع من بعد تصحيح البرنامج القديم، تحتاج نظرة'+(r.note?'\n'+r.note:''),by:r.by||'',at:r.ts||0}});
+  Object.entries(DATA.chg).forEach(([k,c])=>{if(!OLD[c]&&dan.has(+k))OLD[c]={s:'warn',n:'كانت معتمدة في القديم، لكن عدد المواضع تغيّر وتحتاج نظرة',by:'',auto:1}})}
 const st=i=>{const r=rev(i);return r?r.s:'p'};
 const stats=()=>{let ok=0,warn=0;ITEMS.forEach(x=>{const s=st(x.i);if(s==='ok')ok++;else if(s==='warn')warn++});return{ok,warn,rest:ITEMS.length-ok-warn,n:ITEMS.length}};
+const work=name=>ITEMS.map(x=>[String(x.i),rev(x.i)]).filter(e=>e[1]&&e[1].by===name).sort((a,b)=>(b[1].at||0)-(a[1].at||0));
 const mine=()=>Object.entries(REV).filter(([i,r])=>r.by===me.name&&r.s!=='none'&&BY.has(i)).sort((a,b)=>b[1].at-a[1].at);
 const pos=i=>ITEMS.findIndex(x=>String(x.i)===String(i));
 function nextAfter(i){const p=i==null?-1:pos(i);for(let k=1;k<=ITEMS.length;k++){const x=ITEMS[(p+k)%ITEMS.length];if(st(x.i)==='p')return x}return null}
@@ -118,7 +127,7 @@ const bk=x=>Math.min(6,count(x));
 
 const bar=(t,sub,extra)=>'<div class="bar"><button class="ib" data-a="back" aria-label="رجوع">›</button><div><h1>'+t+'</h1><small>'+(sub||'')+'</small></div>'+(extra||'')+'</div>';
 const dock=on=>'<nav class="dock">'+[['home','الرئيسية'],['book','السور'],['note','الملاحظات'],['search','بحث'],['plus','إضافة']].map(([k,t])=>'<button data-a="dock" data-v="'+k+'" aria-label="'+t+'" class="'+(k===on?'on':'')+'">'+ic(k)+'<span>'+t+'</span></button>').join('')+'</nav>';
-const li=x=>{const s=st(x.i),r=rev(x.i);return'<button class="li '+s+'" data-a="open" data-v="'+x.i+'"><span class="dot">'+ar(count(x))+'</span><span class="m"><span>'+q(x.h)+'</span></span><small>'+(s==='ok'?'مصحح':s==='warn'?'ملاحظة':'باقي')+(r&&r.by?'<br>'+esc(r.by):x.nw?'<br>جديد':'')+'</small></button>'};
+const li=x=>{const s=st(x.i),r=rev(x.i);return'<button class="li '+s+'" data-a="open" data-v="'+x.i+'"><span class="dot">'+ar(count(x))+'</span><span class="m"><span>'+q(x.h)+'</span></span><small>'+(s==='ok'?'مصحح':s==='warn'?'ملاحظة':'باقي')+(r&&r.by?'<br>'+esc(r.by):r&&r.auto?'<br>الدنفاسي':x.nw?'<br>جديد':'')+'</small></button>'};
 
 const LISTS={all:['كل التنزيلات',()=>true],new:['التنزيلات الجديدة',x=>x.nw],sisters:['الأخوات',x=>DATA.sisters.includes(x.i)],rasm:['تنزيلات الرسم',x=>DATA.rasm.includes(x.i)],warn:['الملاحظات المفتوحة',x=>st(x.i)==='warn'],ok:['المصحح',x=>st(x.i)==='ok'],rest:['المتبقي',x=>st(x.i)==='p']};
 function listItems(){
@@ -145,18 +154,18 @@ list(){const l=listItems(),max=view.max||50;return bar(listName(view.l),ar(l.len
 item(){const x=BY.get(view.i);if(!x)return bar('غير موجودة');const r=rev(x.i),p=pos(x.i);
   return'<div class="bar"><button class="ib" data-a="back" aria-label="إغلاق">✕</button><div style="text-align:center"><small>'+ar(p+1)+' من '+ar(ITEMS.length)+'</small></div><button class="ib" data-a="step" data-v="-1" aria-label="السابقة">›</button><button class="ib" data-a="step" data-v="1" aria-label="التالية">‹</button></div>'+
   '<div class="card" id="card"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+ar(count(x))+' مواضع'+(x.nw?' · جديد':'')+'</p>'+
-  (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'البرنامج القديم')+' '+ago(r.at)+'</p>':'')+
+  (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.auto&&!r.by?(r.s==='ok'?'معتمدة في القديم لمطابقتها الدنفاسي':'من البرنامج القديم'):(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'مشرف بلا اسم')+' '+ago(r.at))+'</p>':'')+
   (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
   x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img loading="lazy" style="width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div>'+
   '<div class="acts"><button class="n" data-a="warn"><i>✎</i>فيها خطأ</button><button class="y" data-a="ok"><i>✓</i>صحيحة</button>'+(r?'<button data-a="undo"><i>↺</i>تراجع</button>':'<button data-a="skip"><i>‹</i>بعدين</button>')+'</div>'},
 surahs(){const m=new Map();ITEMS.forEach(x=>new Set(x.o.map(o=>o[0])).forEach(s=>m.set(s,(m.get(s)||0)+1)));
   return bar('فهرس السور','عدد التنزيلات في كل سورة')+'<div class="grid">'+DATA.surahs.filter(s=>m.has(s)).map(s=>'<button class="tile" data-a="list" data-v="s:'+esc(s)+'"><b style="font:700 18px/1.8 Amiri,serif;color:var(--ink)">'+esc(s)+'</b><small style="color:var(--green)">'+ar(m.get(s))+'</small></button>').join('')+'</div>'+dock('book')},
 search(){return bar('البحث')+'<input class="inp" id="sq" type="search" enterkeyhint="search" autocomplete="off" lang="ar" placeholder="ابحث عن تنزيلة أو آية" value="'+esc(view.q||'')+'"><div id="res">'+searchRes()+'</div>'+dock('search')},
-account(){const name=view.who||me.name,own=name===me.name;const l=Object.entries(REV).filter(([i,r])=>r.by===name&&r.s!=='none'&&BY.has(i)).sort((a,b)=>b[1].at-a[1].at);
+account(){const name=view.who||me.name,own=name===me.name;const l=work(name);
   const today=new Date().toDateString(),box=(n,t,c)=>'<div class="tile" style="color:'+c+'"><b style="font-size:24px">'+ar(n)+'</b><small>'+t+'</small></div>';
   return bar(own?'حسابي':'شغل '+esc(name),esc(name),own?'<button class="ib" style="width:auto;padding:0 14px;font-size:12px" data-a="logout">خروج</button>':'')+'<div class="grid">'+box(l.filter(e=>e[1].s==='ok').length,'صححها','var(--green)')+box(l.filter(e=>e[1].s==='warn').length,'ملاحظات','var(--amt)')+box(l.filter(e=>new Date(e[1].at).toDateString()===today).length,'اليوم','var(--green)')+'</div>'+
   (own&&myNext()?'<button class="btn" data-a="open" data-v="'+myNext().i+'" data-l="all">كمّل من بعد آخر شي ‹</button>':'')+'<h1 style="margin-top:16px;font-size:14px">آخر الشغل</h1>'+(l.slice(0,30).map(e=>li(BY.get(e[0]))).join('')||'<p class="mu">لسه ما فيش.</p>')},
-team(){return bar('شغل المشرفين','اضغط على أي مشرف تشوف شغله')+(Object.values(USERS).map(u=>{const n=Object.values(REV).filter(r=>r.by===u.name&&r.s==='ok').length,l=u.last!=null&&BY.get(String(u.last));return'<button class="li" data-a="who" data-v="'+esc(u.name)+'"><span class="m"><b>'+esc(u.name)+'</b><br><small>'+(l?'وقف عند '+esc(l.t):'لسه ما بداش')+'</small></span><small><b style="font-size:19px;color:var(--green)">'+ar(n)+'</b><br>صححها</small></button>'}).join('')||'<p class="mu">لسه ما فيش مشرفين.</p>')},
+team(){return bar('شغل المشرفين','اضغط على أي مشرف تشوف شغله')+([...Object.values(USERS),...[...new Set(ITEMS.map(x=>(rev(x.i)||{}).by).filter(Boolean))].filter(n=>!Object.values(USERS).some(u=>u.name===n)).map(name=>({name,old:1}))].map(u=>{const n=work(u.name).filter(e=>e[1].s==='ok').length,l=u.last!=null&&BY.get(String(u.last));return'<button class="li" data-a="who" data-v="'+esc(u.name)+'"><span class="m"><b>'+esc(u.name)+'</b><br><small>'+(l?'وقف عند '+esc(l.t):u.old?'من البرنامج القديم':'لسه ما بداش')+'</small></span><small><b style="font-size:19px;color:var(--green)">'+ar(n)+'</b><br>صححها</small></button>'}).join('')||'<p class="mu">لسه ما فيش مشرفين.</p>')},
 log(){return bar('سجل المشرفين')+(Object.values(LOG).sort((a,b)=>b.at-a.at).slice(0,100).map(e=>{const x=BY.get(String(e.i));return'<button class="li" data-a="open" data-v="'+esc(e.i)+'"><span class="m"><b>'+esc(e.by)+'</b> '+({ok:'صحّح',warn:'سجّل ملاحظة على',none:'رجّع للمتبقي',add:'أضاف'}[e.s]||'')+(x?'<span>'+q(x.h)+'</span>':'')+'</span><small>'+ago(e.at)+'</small></button>'}).join('')||'<p class="mu">السجل فاضي.</p>')},
 add(){return bar('إضافة تنزيلة جديدة')+'<form id="add"><label for="t">عنوان التنزيلة</label><input class="inp" id="t" required maxlength="80"><div id="rows">'+row3()+'</div><button type="button" class="btn sec" data-a="row" style="margin-bottom:10px">+ موضع آخر</button><button class="btn">إضافة ورفع</button></form>'}
 };
@@ -282,7 +291,7 @@ document.addEventListener('submit',async e=>{
   try{DATA=await(await fetch('data.json')).json()}catch(e){$('app').textContent='ما تحملتش البيانات، حدّث الصفحة.';return}
   WM=new Map(DATA.words.split(' ').map((w,k)=>[w,String.fromCharCode(57344+k)]));
   await sync();render();
-  const re=async()=>{if(document.hidden||!me||isOpen()||view.p==='add'||view.p==='search'||view.p==='login')return;const y=scrollY;const was=JSON.stringify([REV,USERS,LOG,ADDED,online]);await sync();if(was===JSON.stringify([REV,USERS,LOG,ADDED,online])||isOpen()||view.p==='add'||view.p==='search')return;render();scrollTo(0,y)};
+  const re=async()=>{if(document.hidden||!me||isOpen()||view.p==='add'||view.p==='search'||view.p==='login')return;const y=scrollY;const was=JSON.stringify([REV,USERS,LOG,ADDED,OLD,online]);await sync();if(was===JSON.stringify([REV,USERS,LOG,ADDED,OLD,online])||isOpen()||view.p==='add'||view.p==='search')return;render();scrollTo(0,y)};
   setInterval(re,60000);document.addEventListener('visibilitychange',re);
 })();
 </script>
