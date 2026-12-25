@@ -17,7 +17,11 @@
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#fff;color:var(--ink);font-size:14px}
 #app{max-width:520px;margin:0 auto;padding:max(16px,env(safe-area-inset-top)) 16px 100px}
 button,input,textarea,select{font:inherit;color:inherit}
-button{cursor:pointer;border:0;background:none}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation;transition:opacity .12s}
+button:active{opacity:.6}
+#app{animation:none}#app.fade{animation:fade .18s ease-out}@keyframes fade{from{opacity:.25}}
+body{overscroll-behavior-x:none}
+@media (prefers-reduced-motion:reduce){#app.fade{animation:none}.card{transition:none!important}}
 .q{font-family:Qaloon,Amiri,serif;unicode-bidi:bidi-override;direction:rtl}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 h1{font-size:19px}.ht{font:700 28px/1.6 Amiri,serif;color:var(--green)}
@@ -47,8 +51,8 @@ textarea.inp{height:110px;padding:12px 16px;resize:vertical}
 .li>span.m{flex:1;min-width:0}.li .q{display:block;font-size:23px;line-height:1.9}.li>small{text-align:end;flex:none}
 .note{background:var(--amb);border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.8;margin:6px 0;white-space:pre-line}
 .dock{position:fixed;left:50%;transform:translateX(-50%);bottom:max(12px,env(safe-area-inset-bottom));width:min(488px,calc(100% - 32px));background:var(--tint);border:1px solid var(--line);border-radius:32px;padding:7px;display:flex;justify-content:space-between;z-index:5}
-.dock button{height:48px;min-width:48px;border-radius:24px;color:var(--mute);font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:6px}
-.dock button.on{background:var(--green);color:#fff;padding:0 16px}.dock button span{display:none}.dock button.on span{display:inline}
+.dock button{flex:1;height:52px;border-radius:26px;color:var(--mute);font-size:10px;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;touch-action:manipulation}
+.dock button.on{background:var(--green);color:#fff}
 svg.ic{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .card{background:#fff;border:1px solid var(--line);border-radius:28px;padding:10px 16px 14px;box-shadow:0 8px 26px rgba(10,60,45,.12);touch-action:pan-y}
 .card .title{text-align:center;font-size:34px;line-height:2;color:var(--green)}
@@ -129,7 +133,7 @@ function searchRes(){
   return'<small>'+ar(r.length)+' نتيجة</small>'+r.slice(0,60).map(li).join('')}
 
 const V={
-login(){return'<div style="padding-top:12vh"><h1 class="ht" style="text-align:center;font-size:36px">مراجعة التنزيلات</h1><p class="mu" style="text-align:center;margin-bottom:28px">اكتب اسمك ورمز من عندك</p><form id="login"><label for="u">اسمك</label><input class="inp" id="u" enterkeyhint="next" maxlength="30" autocomplete="username" required><label for="c">الرمز</label><input class="inp" id="c" type="password" enterkeyhint="go" minlength="6" autocomplete="current-password" required><button class="btn">دخول</button></form><div class="note"><b>ملاحظة</b>\nالاسم والرمز تختارهم إنت من عندك، وما تحتاج تطلبهم من حد.\nأول مرة يتفتح حسابك طول، واحفظ رمزك باش ترجع لمكانك.\nالرمز ٦ خانات على الأقل، والأحسن حروف وأرقام. ما تستعملش رمز مهم عندك (زي رمز المصرف).</div></div>'},
+login(){return'<div style="padding-top:56px"><h1 class="ht" style="text-align:center;font-size:36px">مراجعة التنزيلات</h1><p class="mu" style="text-align:center;margin-bottom:28px">اكتب اسمك ورمز من عندك</p><form id="login"><label for="u">اسمك</label><input class="inp" id="u" enterkeyhint="next" maxlength="30" autocomplete="username" required><label for="c">الرمز</label><input class="inp" id="c" type="password" enterkeyhint="go" minlength="6" autocomplete="current-password" required><button class="btn">دخول</button></form><div class="note"><b>ملاحظة</b>\nالاسم والرمز تختارهم إنت من عندك، وما تحتاج تطلبهم من حد.\nأول مرة يتفتح حسابك طول، واحفظ رمزك باش ترجع لمكانك.\nالرمز ٦ خانات على الأقل، والأحسن حروف وأرقام. ما تستعملش رمز مهم عندك (زي رمز المصرف).</div></div>'},
 home(){const s=stats(),pc=Math.floor(s.ok*100/s.n),n=myNext(),c=[0,0,0,0,0,0,0];ITEMS.forEach(x=>c[bk(x)]++);
   return'<div class="bar"><div><small>السلام عليكم، '+esc(me.name)+'</small><h1 class="ht">مراجعة التنزيلات</h1></div><button class="ib" data-a="menu" aria-label="القائمة">☰</button></div>'+
   (online?'':'<div class="note">غير متصل بقاعدة البيانات، والحفظ متوقف. تأكد من النت.</div>')+
@@ -161,15 +165,35 @@ const row3=()=>'<div class="box occrow"><input class="inp" placeholder="السو
 function render(){
   if(!me)view={p:'login'};
   $('app').innerHTML=V[view.p]();document.body.classList.remove('typing');fill();
-  const c=$('card');if(c){let x0=null,y0;c.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};c.ontouchend=e=>{if(x0===null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)>90&&Math.abs(dx)>2*Math.abs(dy))step(dx>0?1:-1)}}}
-const CH={};
+  const c=$('card');if(c)swipe(c)}
+function swipe(c){
+  let x0=null,y0,dx=0,dir=0;
+  const back=()=>{c.style.transition='transform .2s ease-out,opacity .2s';c.style.transform='';c.style.opacity=''};
+  c.ontouchstart=e=>{const t=e.touches[0];x0=e.touches.length>1||t.clientX<24||t.clientX>innerWidth-24?null:t.clientX;y0=t.clientY;dx=0;dir=0};
+  c.ontouchmove=e=>{if(x0===null)return;if(e.touches.length>1){x0=null;back();return}
+    const t=e.touches[0],mx=t.clientX-x0,my=t.clientY-y0;
+    if(!dir){if(Math.abs(mx)<10&&Math.abs(my)<10)return;dir=Math.abs(mx)>1.5*Math.abs(my)?1:-1}
+    if(dir<0)return;e.preventDefault();dx=mx;c.style.transition='none';c.style.transform='translateX('+dx+'px)';c.style.opacity=1-Math.min(.5,Math.abs(dx)/600)};
+  c.ontouchcancel=()=>{x0=null;back()};
+  c.ontouchend=()=>{if(x0===null||dir<0)return;x0=null;
+    if(Math.abs(dx)<80){back();return}
+    const d=dx>0?1:-1,seq=view.seq||ITEMS.map(x=>String(x.i)),k=seq.indexOf(view.i)+d;
+    if(k<0||k>=seq.length){back();toast('هذي آخر وحدة في القائمة');return}
+    c.style.transition='transform .16s ease-in,opacity .16s';c.style.transform='translateX('+(d*innerWidth)+'px)';c.style.opacity=0;
+    setTimeout(()=>{if(!c.isConnected)return;step(d);const n=$('card');if(!n)return;
+      n.style.transition='none';n.style.transform='translateX('+(-d*70)+'px)';n.style.opacity=0;n.offsetWidth;
+      n.style.transition='transform .2s ease-out,opacity .2s';n.style.transform='';n.style.opacity=''},160)}}
+const CH={},IMG={};
+const load=n=>CH[n]=CH[n]||fetch('img/c'+n+'.json').then(r=>r.json()).then(c=>(Object.assign(IMG,c),c)).catch(()=>{delete CH[n];return{}});
+function preload(){if(view.p!=='item')return;const s=view.seq||ITEMS.map(x=>String(x.i)),k=s.indexOf(view.i);[s[k+1],s[k-1]].forEach(i=>{const x=BY.get(i);if(x)x.o.forEach(o=>o[3]&&load(DATA.where[o[3]]))})}
 async function fill(){
   for(const im of document.querySelectorAll('img[data-k]')){
     const k=im.dataset.k,n=DATA.where[k];
-    CH[n]=CH[n]||fetch('img/c'+n+'.json').then(r=>r.json()).catch(()=>{delete CH[n];return{}});
-    CH[n].then(c=>{if(c[k])im.src=c[k]})}}
+    if(IMG[k])im.src=IMG[k];else load(n).then(c=>{if(c[k])im.src=c[k]})}
+  preload()}
 let skip=false;
-function go(v,keep){$('toast').style.display='none';const had=isOpen();if(!keep){view.y=scrollY;stack.push(view);if(had)clearLayer();else history.pushState(1,'')}else closeLayer();view=v;render();scrollTo(0,0)}
+function go(v,keep){$('toast').style.display='none';const had=isOpen();if(!keep){view.y=scrollY;stack.push(view);if(had)clearLayer();else history.pushState(1,'')}else closeLayer();view=v;render();scrollTo(0,0);if(v.p!=='item')fade()}
+function fade(){const a=$('app');a.classList.remove('fade');a.offsetWidth;a.classList.add('fade')}
 addEventListener('popstate',()=>{if(skip){skip=false;return}if(isOpen()){clearLayer();return}view=stack.pop()||{p:'home'};render();scrollTo(0,view.y||0)});
 function unwind(){const n=stack.length+(isOpen()?1:0);stack=[];clearLayer();if(n){skip=true;history.go(-n)}}
 function home(){unwind();view={p:'home'};render();scrollTo(0,0)}
@@ -227,7 +251,7 @@ document.addEventListener('click',async e=>{
 const typing=e=>e&&e.matches('input,textarea');
 let full=innerHeight;
 const kb=()=>{const h=window.visualViewport?visualViewport.height:innerHeight,t=typing(document.activeElement);if(!t)full=Math.max(innerHeight,h);document.body.classList.toggle('typing',!!t&&h<full*.78)};
-document.addEventListener('focusin',e=>{if(typing(e.target))setTimeout(()=>{kb();e.target.scrollIntoView({block:'center',behavior:'smooth'})},350)});
+document.addEventListener('focusin',e=>{if(typing(e.target))setTimeout(()=>{kb();if(e.target.closest('.sheet,#add'))e.target.scrollIntoView({block:'nearest'})},300)});
 document.addEventListener('focusout',()=>setTimeout(kb,100));
 addEventListener('resize',kb);
 document.addEventListener('keydown',e=>{if(e.key!=='Enter')return;if(e.target.id==='sq'){e.preventDefault();e.target.blur()}else if(e.target.id==='u'){e.preventDefault();$('c').focus()}});
