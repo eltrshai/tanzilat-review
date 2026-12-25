@@ -86,7 +86,9 @@ const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const strip=s=>String(s||'').replace(/[\u0610-\u061a\u064b-\u065f\u06d6-\u06ed\u08a0-\u08ff\u0640\u0670\u0627\u0623\u0625\u0622\u0671]/g,'').replace(/ى/g,'ي').replace(/ة/g,'ه');
 let DATA,ITEMS=[],BY=new Map(),WM,REV={},USERS={},LOG={},ADDED={},me=ld('rv_me'),view={p:'home'},stack=[],online=false;
 const WX=/[\u0610-\u061a\u0621-\u065f\u066e-\u06d3\u06d5-\u06ed\u06fa-\u06ff\u08a0-\u08ff\u200d]+/g;
-const q=t=>'<span class="q" aria-hidden="true">'+esc(t).replace(WX,w=>WM.get(w)||w)+'</span><span class="vh">'+esc(t)+'</span>';
+/* الخط يرسم نقطتين تحت الهمزة المكسورة، فنكتبها بلا سنّة منقوطة */
+const HMZ=/\u0626\u0654?(?=\u0651*[\u0650\u064d\u0656\u08f2])/g,WG=(W,w)=>{const f=w.replace(HMZ,'\u0649\u0655');return f===w?W.get(w):f.replace(/\u08ea/g,'\u0670')};
+const q=t=>'<span class="q" aria-hidden="true">'+esc(t).replace(WX,w=>WG(WM,w)||w)+'</span><span class="vh">'+esc(t)+'</span>';
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 async function api(path,method,body){
   const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
@@ -156,7 +158,7 @@ item(){const x=BY.get(view.i);if(!x)return bar('غير موجودة');const r=re
   '<div class="card" id="card"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+ar(count(x))+' مواضع'+(x.nw?' · جديد':'')+'</p>'+
   (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.auto&&!r.by?(r.s==='ok'?'معتمدة في القديم لمطابقتها الدنفاسي':'من البرنامج القديم'):(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'مشرف بلا اسم')+' '+ago(r.at))+'</p>':'')+
   (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
-  x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img loading="lazy" style="width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div>'+
+  x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div>'+
   '<div class="acts"><button class="n" data-a="warn"><i>✎</i>فيها خطأ</button><button class="y" data-a="ok"><i>✓</i>صحيحة</button>'+(r?'<button data-a="undo"><i>↺</i>تراجع</button>':'<button data-a="skip"><i>‹</i>بعدين</button>')+'</div>'},
 surahs(){const m=new Map();ITEMS.forEach(x=>new Set(x.o.map(o=>o[0])).forEach(s=>m.set(s,(m.get(s)||0)+1)));
   return bar('فهرس السور','عدد التنزيلات في كل سورة')+'<div class="grid">'+DATA.surahs.filter(s=>m.has(s)).map(s=>'<button class="tile" data-a="list" data-v="s:'+esc(s)+'"><b style="font:700 18px/1.8 Amiri,serif;color:var(--ink)">'+esc(s)+'</b><small style="color:var(--green)">'+ar(m.get(s))+'</small></button>').join('')+'</div>'+dock('book')},
@@ -192,15 +194,8 @@ function swipe(c){
     setTimeout(()=>{if(!c.isConnected)return;step(d);const n=$('card');if(!n)return;
       n.style.transition='none';n.style.transform='translateX('+(-d*70)+'px)';n.style.opacity=0;n.offsetWidth;
       n.style.transition='transform .2s ease-out,opacity .2s';n.style.transform='';n.style.opacity=''},160)}}
-const CH={},IMG={};
-const load=n=>CH[n]=CH[n]||fetch('img/c'+n+'.json').then(r=>r.json()).then(c=>(Object.assign(IMG,c),c)).catch(()=>{delete CH[n];return{}});
-function preload(){if(view.p!=='item')return;const s=view.seq||ITEMS.map(x=>String(x.i)),k=s.indexOf(view.i);[s[k+1],s[k-1]].forEach(i=>{const x=BY.get(i);if(x)x.o.forEach(o=>o[3]&&load(DATA.where[o[3]]))})}
-async function fill(){
-  for(const im of document.querySelectorAll('img[data-k]')){
-    const k=im.dataset.k,n=DATA.where[k];
-    if(IMG[k])im.src=IMG[k];else load(n).then(c=>{if(c[k])im.src=c[k]})}
-  preload()}
-let skip=false;
+function preload(){if(view.p!=='item')return;const s=view.seq||ITEMS.map(x=>String(x.i)),k=s.indexOf(view.i);[s[k+1],s[k-1]].forEach(i=>{const x=BY.get(i);if(x)x.o.forEach(o=>{if(o[3])new Image().src='img/'+o[3]})})}
+function fill(){document.querySelectorAll('img[data-k]').forEach(im=>im.src='img/'+im.dataset.k);preload()}
 function go(v,keep){$('toast').style.display='none';const had=isOpen();if(!keep){view.y=scrollY;stack.push(view);if(had)clearLayer();else history.pushState(1,'')}else closeLayer();view=v;render();scrollTo(0,0);if(v.p!=='item')fade()}
 function fade(){const a=$('app');a.classList.remove('fade');a.offsetWidth;a.classList.add('fade')}
 addEventListener('popstate',()=>{if(skip){skip=false;return}if(isOpen()){clearLayer();return}view=stack.pop()||{p:'home'};render();scrollTo(0,view.y||0)});
@@ -287,6 +282,7 @@ document.addEventListener('submit',async e=>{
     }
   }catch(err){toast('ما قدرتش نتصل بقاعدة البيانات')}finally{btn.disabled=false}
 });
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 (async()=>{
   try{DATA=await(await fetch('data.json')).json()}catch(e){$('app').textContent='ما تحملتش البيانات، حدّث الصفحة.';return}
   WM=new Map(DATA.words.split(' ').map((w,k)=>[w,String.fromCharCode(57344+k)]));
