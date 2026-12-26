@@ -72,6 +72,45 @@ body.typing .dock{display:none}
 #up{position:fixed;left:max(16px,calc(50% - 244px));bottom:calc(92px + env(safe-area-inset-bottom));width:46px;height:46px;border-radius:23px;background:var(--green);color:#fff;font-size:22px;box-shadow:0 6px 16px rgba(10,60,45,.25);z-index:6;opacity:0;pointer-events:none;transition:opacity .2s}
 #up.on{opacity:.95;pointer-events:auto}body.item #up{bottom:calc(140px + env(safe-area-inset-bottom))}body.typing #up{display:none}
 #toast{position:fixed;left:50%;transform:translateX(-50%);bottom:110px;background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;z-index:30;display:none;max-width:90%;text-align:center}
+/* تابلت: بالطول */
+@media (min-width:600px){
+body{font-size:16px}small,.mu{font-size:14px}h1{font-size:23px}
+#app{max-width:900px;padding-left:28px;padding-right:28px;padding-bottom:120px}#app:has(#login){max-width:520px}#app:has(#add){max-width:720px}
+.ib{width:50px;height:50px;border-radius:25px;font-size:23px}.box{padding:18px 24px}.pg{height:10px}
+.go{padding:18px 28px}.go .t{font-size:42px}
+.grid{gap:14px;margin:12px 0}.tile{padding:18px 6px 14px;border-radius:24px}.tile b{font-size:17px}.tile small{font-size:13px}
+.rose{width:84px;height:84px}.rose>span{font-size:30px}.rose span svg{width:36px;height:36px}
+.sg{grid-template-columns:repeat(auto-fill,minmax(130px,1fr))}
+.chips{gap:10px}.chips button{min-height:52px;border-radius:26px;font-size:15px}.tabs button{height:52px;font-size:16px}
+.lis{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}.lis .q{font-size:26px}.li{min-height:78px}.dot{width:46px;height:46px;border-radius:23px}
+.dock{width:min(600px,calc(100% - 56px))}.dock button{height:58px;font-size:13px}svg.ic{width:24px;height:24px}
+.card{padding:16px 28px 20px}.card .title{font-size:46px}.occ{padding:14px 0}.occ b{font-size:15px}.occ p{font-size:24px}.note{font-size:15px}.dal{font-size:21px!important}
+.acts{justify-content:center;gap:56px}.acts button{font-size:14px}.acts i{width:68px;height:68px;border-radius:34px}.acts .y i{width:84px;height:84px;border-radius:42px}
+.sheet{max-width:620px;padding:26px}.drawer{width:380px}.drawer h2{font-size:14px}.drawer button.d{min-height:54px}
+.lb img{max-width:1000px;margin:auto}#up{left:max(20px,calc(50% - 440px));width:52px;height:52px;border-radius:26px}
+}
+/* تابلت: بالعرض — القائمة على الجنب، والمحتوى نصين */
+@media (min-width:700px) and (min-aspect-ratio:5/4){
+#app{max-width:1360px;padding:max(16px,env(safe-area-inset-top)) 132px 24px 28px}#app:has(#login){max-width:520px;padding-right:28px}#app:has(#add){max-width:900px}
+body.item #app{padding-right:28px}
+.dock{left:auto;right:max(16px,calc(50% - 664px));top:50%;bottom:auto;transform:translateY(-50%);width:88px;flex-direction:column;gap:4px;max-height:calc(100% - 16px)}.dock button{flex:0 1 72px;min-height:46px;height:auto;width:100%}
+body.typing .dock{display:flex}
+.hm{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);grid-template-areas:"a b" "c b";grid-template-rows:auto 1fr;column-gap:28px}.hm>.ha{grid-area:a}.hm>.hb{grid-area:b}.hm>.hc{grid-area:c;align-content:start}.hm .chips button{flex:1 1 40%}
+.card{display:grid;grid-template-columns:minmax(260px,32%) minmax(0,1fr);column-gap:28px;padding:16px 24px;min-height:calc(100vh - 110px);align-items:start}
+.ci{position:sticky;top:12px;max-height:calc(100vh - 250px);overflow:auto}.card .title{font-size:40px;line-height:1.9}
+.oc{border-inline-start:1px solid var(--line);padding-inline-start:28px;min-height:100%}.oc .occ:first-child{border-top:0}
+.oc.many{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px;align-content:start}.oc.many .occ:nth-child(2){border-top:0}
+.acts{position:fixed;right:max(52px,calc(50% - 628px));bottom:38px;width:calc((min(100vw,1360px) - 104px - 28px)*.32);min-width:260px;padding:0;gap:0;justify-content:space-evenly;background:none}
+.hb .tile{padding:28px 6px 24px}.hb .rose{width:112px;height:112px}.hb .rose>span{font-size:40px}.hb .rose span svg{width:48px;height:48px}.ha .go .t{font-size:48px}
+body.item #up{bottom:24px}#up{bottom:24px;left:20px}#toast{bottom:32px}
+.sheet{bottom:0;max-width:720px}
+}
+/* تلفون بالعرض: ارتفاع قصير */
+@media (min-width:700px) and (min-aspect-ratio:5/4) and (max-height:500px){
+#app{padding-right:108px}.dock{width:72px;border-radius:24px;padding:4px;gap:0}.dock button{min-height:0;font-size:10px;border-radius:20px}svg.ic{width:19px;height:19px}
+.ci{max-height:calc(100vh - 198px)}.card .title{font-size:30px}.acts{bottom:30px}.acts i,.acts .y i{width:48px;height:48px;font-size:22px}.acts button{font-size:11px;gap:2px}
+.hb .rose{width:60px;height:60px}.hb .rose>span{font-size:22px}.hb .rose span svg{width:26px;height:26px}.ha .go .t{font-size:30px}.hb .tile{padding:10px 4px 8px}
+}
 </style>
 </head>
 <body>
@@ -133,6 +172,7 @@ const bar=(t,sub,extra)=>'<div class="bar"><button class="ib" data-a="back" aria
 const dock=on=>'<nav class="dock">'+[['home','الرئيسية'],['book','السور'],['note','الملاحظات'],['search','بحث'],['plus','إضافة']].map(([k,t])=>'<button data-a="dock" data-v="'+k+'" aria-label="'+t+'" class="'+(k===on?'on':'')+'">'+ic(k)+'<span>'+t+'</span></button>').join('')+'</nav>';
 const li=x=>{const s=st(x.i),r=rev(x.i);return'<button class="li '+s+'" data-a="open" data-v="'+x.i+'"><span class="dot">'+ar(count(x))+'</span><span class="m"><span>'+q(x.h)+'</span></span><small>'+(s==='ok'?'مصحح':s==='warn'?'ملاحظة':'باقي')+(r&&r.by?'<br>'+esc(r.by):r&&r.auto?'<br>الدنفاسي':x.nw?'<br>جديد':'')+'</small></button>'};
 
+const lis=h=>'<div class="lis">'+h+'</div>';
 const LISTS={all:['كل التنزيلات',()=>true],new:['التنزيلات الجديدة',x=>x.nw],sisters:['الأخوات',x=>DATA.sisters.includes(x.i)],rasm:['تنزيلات الرسم',x=>DATA.rasm.includes(x.i)],warn:['الملاحظات المفتوحة',x=>st(x.i)==='warn'],ok:['المصحح',x=>st(x.i)==='ok'],rest:['المتبقي',x=>st(x.i)==='p']};
 function listItems(){
   const l=view.l;let f;
@@ -143,32 +183,32 @@ function searchRes(){
   const k=strip(view.q).trim();if(k.length<1)return'<p class="mu">اكتب كلمة من العنوان أو الآية، بدون تشكيل.</p>';
   const r=ITEMS.filter(x=>{x._s=x._s||strip([x.t,x.a,x.o.map(o=>o[2]).join(' ')].join(' '));const n=rev(x.i);return x._s.includes(k)||(n&&strip(n.n).includes(k))});
   const th=x=>strip(x.t+' '+x.a).includes(k)?0:1;r.sort((a,b)=>th(a)-th(b));
-  return'<small>'+ar(r.length)+' نتيجة</small>'+r.slice(0,60).map(li).join('')}
+  return'<small>'+ar(r.length)+' نتيجة</small>'+lis(r.slice(0,60).map(li).join(''))}
 
 const V={
 login(){return'<div style="padding-top:56px"><h1 class="ht" style="text-align:center;font-size:36px">مراجعة التنزيلات</h1><p class="mu" style="text-align:center;margin-bottom:28px">اكتب اسمك ورمز من عندك</p><form id="login"><label for="u">اسمك</label><input class="inp" id="u" enterkeyhint="next" maxlength="30" autocomplete="username" required><label for="c">الرمز</label><input class="inp" id="c" type="password" enterkeyhint="go" minlength="6" autocomplete="current-password" required><button class="btn">دخول</button></form><div class="note"><b>ملاحظة</b>\nالاسم والرمز تختارهم إنت من عندك، وما تحتاج تطلبهم من حد.\nأول مرة يتفتح حسابك طول، واحفظ رمزك باش ترجع لمكانك.\nالرمز ٦ خانات على الأقل، والأحسن حروف وأرقام. ما تستعملش رمز مهم عندك (زي رمز المصرف).</div></div>'},
 home(){const s=stats(),pc=Math.floor(s.ok*100/s.n),n=myNext(),c=[0,0,0,0,0,0,0];ITEMS.forEach(x=>c[bk(x)]++);
   return'<div class="bar"><div><small>السلام عليكم، '+esc(me.name)+'</small><h1 class="ht">مراجعة التنزيلات</h1></div><button class="ib" data-a="menu" aria-label="القائمة">☰</button></div>'+
   (online?'':'<div class="note">غير متصل بقاعدة البيانات، والحفظ متوقف. تأكد من النت.</div>')+
-  '<div class="box"><div class="row"><b>تقدّم المراجعة</b><b style="color:var(--green);font-size:22px">'+ar(pc)+'٪</b></div><div class="pg"><i style="width:'+pc+'%"></i></div><small>'+ar(s.ok)+' من '+ar(s.n)+' · '+ar(s.warn)+' ملاحظة مفتوحة</small></div>'+
+  '<div class="hm"><div class="ha"><div class="box"><div class="row"><b>تقدّم المراجعة</b><b style="color:var(--green);font-size:22px">'+ar(pc)+'٪</b></div><div class="pg"><i style="width:'+pc+'%"></i></div><small>'+ar(s.ok)+' من '+ar(s.n)+' · '+ar(s.warn)+' ملاحظة مفتوحة</small></div>'+
   (n?'<button class="go" data-a="open" data-v="'+n.i+'" data-l="all"><small style="color:#d7ece3">وقفت هنا</small><span class="t">'+q(n.h)+'</span><span class="row"><span>'+ar(count(n))+' مواضع</span><b>كمّل المراجعة ‹</b></span></button>':'<div class="box">تمت مراجعة الكل، الحمد لله.</div>')+
-  '<b>كم مرة وردت؟</b><div class="grid">'+CB.map((x,k)=>'<button class="tile" data-a="list" data-v="c'+(k+1)+'"><span class="rose">'+ROSE+'<span>'+x[1]+'</span></span><b>'+x[0]+'</b><small>'+ar(c[k+1])+' تنزيلة</small></button>').join('')+'</div>'+
-  '<div class="chips">'+[['new','الجديدة'],['sisters','الأخوات'],['rasm','الرسم'],['all','الكل']].map(([k,t])=>'<button data-a="list" data-v="'+k+'">'+t+'</button>').join('')+'</div>'+dock('home')},
-list(){const l=listItems(),max=view.max||50;return bar(listName(view.l),ar(l.length)+' تنزيلة')+'<div class="tabs">'+[['','الكل'],['ok','مصحح'],['p','متبقٍ'],['warn','ملاحظات']].map(([k,t])=>'<button data-a="tab" data-v="'+k+'" class="'+((view.tab||'')===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+l.slice(0,max).map(li).join('')+(l.length>max?'<button class="btn sec" data-a="more" style="margin-top:10px">المزيد</button>':'')+(l.length?'':'<p class="mu" style="margin-top:20px">ما فيش تنزيلات هنا.</p>')+dock(view.l==='warn'?'note':'')},
+  '</div><div class="hb"><b>كم مرة وردت؟</b><div class="grid">'+CB.map((x,k)=>'<button class="tile" data-a="list" data-v="c'+(k+1)+'"><span class="rose">'+ROSE+'<span>'+x[1]+'</span></span><b>'+x[0]+'</b><small>'+ar(c[k+1])+' تنزيلة</small></button>').join('')+'</div></div>'+
+  '<div class="chips hc">'+[['new','الجديدة'],['sisters','الأخوات'],['rasm','الرسم'],['all','الكل']].map(([k,t])=>'<button data-a="list" data-v="'+k+'">'+t+'</button>').join('')+'</div></div>'+dock('home')},
+list(){const l=listItems(),max=view.max||50;return bar(listName(view.l),ar(l.length)+' تنزيلة')+'<div class="tabs">'+[['','الكل'],['ok','مصحح'],['p','متبقٍ'],['warn','ملاحظات']].map(([k,t])=>'<button data-a="tab" data-v="'+k+'" class="'+((view.tab||'')===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+lis(l.slice(0,max).map(li).join(''))+(l.length>max?'<button class="btn sec" data-a="more" style="margin-top:10px">المزيد</button>':'')+(l.length?'':'<p class="mu" style="margin-top:20px">ما فيش تنزيلات هنا.</p>')+dock(view.l==='warn'?'note':'')},
 item(){const x=BY.get(view.i);if(!x)return bar('غير موجودة');const r=rev(x.i),p=pos(x.i);
   return'<div class="bar"><button class="ib" data-a="back" aria-label="إغلاق">✕</button><div style="text-align:center"><small>'+ar(p+1)+' من '+ar(ITEMS.length)+'</small></div><button class="ib" data-a="step" data-v="-1" aria-label="السابقة">›</button><button class="ib" data-a="step" data-v="1" aria-label="التالية">‹</button></div>'+
-  '<div class="card" id="card"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+ar(count(x))+' مواضع'+(x.nw?' · جديد':'')+'</p>'+
+  '<div class="card" id="card"><div class="ci"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+ar(count(x))+' مواضع'+(x.nw?' · جديد':'')+'</p>'+
   (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.auto&&!r.by?(r.s==='ok'?'معتمدة في القديم لمطابقتها الدنفاسي':'من البرنامج القديم'):(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'مشرف بلا اسم')+' '+ago(r.at))+'</p>':'')+
-  (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
-  x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div>'+
+  (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box dal" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
+  '</div><div class="oc'+(x.o.length>2?' many':'')+'">'+x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div></div>'+
   '<div class="acts"><button class="n" data-a="warn"><i>✎</i>فيها خطأ</button><button class="y" data-a="ok"><i>✓</i>صحيحة</button>'+(r?'<button data-a="undo"><i>↺</i>تراجع</button>':'<button data-a="skip"><i>‹</i>بعدين</button>')+'</div>'},
 surahs(){const m=new Map();ITEMS.forEach(x=>new Set(x.o.map(o=>o[0])).forEach(s=>m.set(s,(m.get(s)||0)+1)));
-  return bar('فهرس السور','عدد التنزيلات في كل سورة')+'<div class="grid">'+DATA.surahs.filter(s=>m.has(s)).map(s=>'<button class="tile" data-a="list" data-v="s:'+esc(s)+'"><b style="font:700 18px/1.8 Amiri,serif;color:var(--ink)">'+esc(s)+'</b><small style="color:var(--green)">'+ar(m.get(s))+'</small></button>').join('')+'</div>'+dock('book')},
+  return bar('فهرس السور','عدد التنزيلات في كل سورة')+'<div class="grid sg">'+DATA.surahs.filter(s=>m.has(s)).map(s=>'<button class="tile" data-a="list" data-v="s:'+esc(s)+'"><b style="font:700 18px/1.8 Amiri,serif;color:var(--ink)">'+esc(s)+'</b><small style="color:var(--green)">'+ar(m.get(s))+'</small></button>').join('')+'</div>'+dock('book')},
 search(){return bar('البحث')+'<input class="inp" id="sq" type="search" enterkeyhint="search" autocomplete="off" lang="ar" placeholder="ابحث عن تنزيلة أو آية" value="'+esc(view.q||'')+'"><div id="res">'+searchRes()+'</div>'+dock('search')},
 account(){const name=view.who||me.name,own=name===me.name;const l=work(name);
   const today=new Date().toDateString(),box=(n,t,c)=>'<div class="tile" style="color:'+c+'"><b style="font-size:24px">'+ar(n)+'</b><small>'+t+'</small></div>';
   return bar(own?'حسابي':'شغل '+esc(name),esc(name),own?'<button class="ib" style="width:auto;padding:0 14px;font-size:12px" data-a="logout">خروج</button>':'')+'<div class="grid">'+box(l.filter(e=>e[1].s==='ok').length,'صححها','var(--green)')+box(l.filter(e=>e[1].s==='warn').length,'ملاحظات','var(--amt)')+box(l.filter(e=>new Date(e[1].at).toDateString()===today).length,'اليوم','var(--green)')+'</div>'+
-  (own&&myNext()?'<button class="btn" data-a="open" data-v="'+myNext().i+'" data-l="all">كمّل من بعد آخر شي ‹</button>':'')+'<h1 style="margin-top:16px;font-size:14px">آخر الشغل</h1>'+(l.slice(0,30).map(e=>li(BY.get(e[0]))).join('')||'<p class="mu">لسه ما فيش.</p>')},
+  (own&&myNext()?'<button class="btn" data-a="open" data-v="'+myNext().i+'" data-l="all">كمّل من بعد آخر شي ‹</button>':'')+'<h1 style="margin-top:16px;font-size:14px">آخر الشغل</h1>'+(l.length?lis(l.slice(0,30).map(e=>li(BY.get(e[0]))).join('')):'<p class="mu">لسه ما فيش.</p>')},
 team(){return bar('شغل المشرفين','اضغط على أي مشرف تشوف شغله')+([...Object.values(USERS),...[...new Set(ITEMS.map(x=>(rev(x.i)||{}).by).filter(Boolean))].filter(n=>!Object.values(USERS).some(u=>u.name===n)).map(name=>({name,old:1}))].map(u=>{const n=work(u.name).filter(e=>e[1].s==='ok').length,l=u.last!=null&&BY.get(String(u.last));return'<button class="li" data-a="who" data-v="'+esc(u.name)+'"><span class="m"><b>'+esc(u.name)+'</b><br><small>'+(l?'وقف عند '+esc(l.t):u.old?'من البرنامج القديم':'لسه ما بداش')+'</small></span><small><b style="font-size:19px;color:var(--green)">'+ar(n)+'</b><br>صححها</small></button>'}).join('')||'<p class="mu">لسه ما فيش مشرفين.</p>')},
 log(){return bar('سجل المشرفين')+(Object.values(LOG).sort((a,b)=>b.at-a.at).slice(0,100).map(e=>{const x=BY.get(String(e.i));return'<button class="li" data-a="open" data-v="'+esc(e.i)+'"><span class="m"><b>'+esc(e.by)+'</b> '+({ok:'صحّح',warn:'سجّل ملاحظة على',none:'رجّع للمتبقي',add:'أضاف'}[e.s]||'')+(x?'<span>'+q(x.h)+'</span>':'')+'</span><small>'+ago(e.at)+'</small></button>'}).join('')||'<p class="mu">السجل فاضي.</p>')},
 add(){return bar('إضافة تنزيلة جديدة')+'<form id="add"><label for="t">عنوان التنزيلة</label><input class="inp" id="t" required maxlength="80"><div id="rows">'+row3()+'</div><button type="button" class="btn sec" data-a="row" style="margin-bottom:10px">+ موضع آخر</button><button class="btn">إضافة ورفع</button></form>'}
@@ -293,7 +333,7 @@ document.addEventListener('touchmove',e=>{if(!sw)return;if(e.touches.length>1){i
 document.addEventListener('touchcancel',()=>{if(sw&&sw.w)settle(sw,0);sw=null});
 document.addEventListener('touchend',e=>{if(!sw)return;const g=sw;sw=null;
   const t=e.changedTouches[0],dx=t.clientX-g.x,dy=t.clientY-g.y,d=dx>0?1:-1,ax=Math.abs(dx);
-  const ok=g.all[g.k+d]&&ax>=1.3*Math.abs(dy)&&(ax>innerWidth*.25||ax>40&&ax/Math.max(1,e.timeStamp-g.at)>.35);
+  const ok=g.all[g.k+d]&&ax>=1.3*Math.abs(dy)&&(ax>Math.min(150,innerWidth*.25)||ax>40&&ax/Math.max(1,e.timeStamp-g.at)>.35);
   if(!g.w){if(!ok)return;g.w=wrap(g.tabs);g.W=g.w.offsetWidth;g.top=g.w.getBoundingClientRect().top+scrollY}
   if(ok){peek(g,d);g.w.offsetWidth}settle(g,ok?d:0)});
 document.addEventListener('input',e=>{if(e.target.id==='sq'){view.q=e.target.value;clearTimeout(view.t);view.t=setTimeout(()=>{const r=$('res');if(r)r.innerHTML=searchRes()},200)}});
