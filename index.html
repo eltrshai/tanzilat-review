@@ -11,7 +11,7 @@
 <title>مراجعة التنزيلات</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Qaloon;src:url(qaloon.woff2?v=3) format("woff2");font-display:block}
+@font-face{font-family:Qaloon;src:url(qaloon.woff2?v=4) format("woff2");font-display:block}
 :root{--ink:#14201b;--mute:#56635d;--line:#dbe3df;--green:#0b6b4f;--tint:#eef5f1;--card:#f3f8f5;--am:#c4862b;--amt:#7a5214;--amb:#fbf1e1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#fff;color:var(--ink);font-size:14px}
@@ -130,6 +130,7 @@ const WX=/[\u0610-\u061a\u0621-\u065f\u066e-\u06d3\u06d5-\u06ed\u06fa-\u06ff\u08
 /* الخط يرسم نقطتين تحت الهمزة المكسورة، فنكتبها بلا سنّة منقوطة */
 const HMZ=/\u0626\u0654?(?=\u0651*[\u0650\u064d\u0656\u08f2])/g,WG=(W,w)=>{const g=W.get(w);if(g)return g;const f=w.replace(HMZ,'\u0649\u0655');return f===w?undefined:f};
 const q=t=>'<span class="q" aria-hidden="true">'+esc(t).replace(WX,w=>WG(WM,w)||w)+'</span><span class="vh">'+esc(t)+'</span>';
+const hd=t=>{const w=String(t).match(WX)||[];return w.length&&/[\u064b-\u0652]/.test(t)&&w.every(z=>WG(WM,z))?'<span style="font-weight:400;font-size:1.9em;line-height:1.8">'+q(t)+'</span>':esc(t)};
 function toast(m){const t=$('toast');t.textContent=m;t.style.display='block';clearTimeout(toast.t);toast.t=setTimeout(()=>t.style.display='none',2600)}
 async function api(path,method,body){
   const c=new AbortController(),tm=setTimeout(()=>c.abort(),15000);
@@ -201,7 +202,7 @@ item(){const x=BY.get(view.i);if(!x)return bar('غير موجودة');const r=re
   '<div class="card" id="card"><div class="ci"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+wm(count(x))+(x.nw?' · جديد':'')+'</p>'+
   (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.auto&&!r.by?(r.s==='ok'?'معتمدة في القديم لمطابقتها الدنفاسي':'من البرنامج القديم'):(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'مشرف بلا اسم')+' '+ago(r.at))+'</p>':'')+
   (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box dal" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+(x.kl?'<b style="display:block;font:700 13px/2 \'IBM Plex Sans Arabic\',system-ui;color:var(--green)">'+x.kl+'</b>':'')+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
-  '</div><div class="oc'+(x.o.length>2?' many':'')+'">'+x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div></div>'+
+  '</div><div class="oc'+(x.o.length>2?' many':'')+'">'+x.o.map(o=>'<div class="occ"><b>'+hd(o[0])+(o[1]?' · '+esc(o[1]):'')+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div></div>'+
   '<div class="acts"><button class="n" data-a="warn"><i>✎</i>فيها خطأ</button><button class="y" data-a="ok"><i>✓</i>صحيحة</button>'+(r?'<button data-a="undo"><i>↺</i>تراجع</button>':'<button data-a="skip"><i>‹</i>بعدين</button>')+'</div>'},
 surahs(){const m=new Map();ITEMS.forEach(x=>new Set(x.o.map(o=>o[0])).forEach(s=>m.set(s,(m.get(s)||0)+1)));
   return bar('فهرس السور','عدد التنزيلات في كل سورة')+'<div class="grid sg">'+DATA.surahs.filter(s=>m.has(s)).map(s=>'<button class="tile" data-a="list" data-v="s:'+esc(s)+'"><b style="font:700 18px/1.8 Amiri,serif;color:var(--ink)">'+esc(s)+'</b><small style="color:var(--green)">'+ar(m.get(s))+'</small></button>').join('')+'</div>'+dock('book')},
