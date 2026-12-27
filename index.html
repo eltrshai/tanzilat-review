@@ -142,6 +142,7 @@ async function sync(){
 function build(){
   ITEMS=DATA.items.concat(Object.entries(ADDED).map(([k,a])=>({i:'a_'+k,t:a.t,h:a.t,o:a.o||[],k:'',a:'',nw:1})));
   BY=new Map(ITEMS.map(x=>[String(x.i),x]))}
+const wm=n=>n===1?'موضع واحد':n===2?'موضعين':ar(n)+(n<11?' مواضع':' موضع');
 const count=x=>x.o.reduce((n,o)=>n+(o[4]||1),0);
 function rev(i){const r=REV[i];if(r)return r.s==='none'?null:r;return OLD[i]||DATA.prior[i]||null}
 /* تصحيحات البرنامج القديم تُقرأ من قاعدته مباشرة (قراءة فقط) */
@@ -191,15 +192,15 @@ home(){const s=stats(),pc=Math.floor(s.ok*100/s.n),n=myNext(),c=[0,0,0,0,0,0,0];
   return'<div class="bar"><div><small>السلام عليكم، '+esc(me.name)+'</small><h1 class="ht">مراجعة التنزيلات</h1></div><button class="ib" data-a="menu" aria-label="القائمة">☰</button></div>'+
   (online?'':'<div class="note">غير متصل بقاعدة البيانات، والحفظ متوقف. تأكد من النت.</div>')+
   '<div class="hm"><div class="ha"><div class="box"><div class="row"><b>تقدّم المراجعة</b><b style="color:var(--green);font-size:22px">'+ar(pc)+'٪</b></div><div class="pg"><i style="width:'+pc+'%"></i></div><small>'+ar(s.ok)+' من '+ar(s.n)+' · '+ar(s.warn)+' ملاحظة مفتوحة</small></div>'+
-  (n?'<button class="go" data-a="open" data-v="'+n.i+'" data-l="all"><small style="color:#d7ece3">وقفت هنا</small><span class="t">'+q(n.h)+'</span><span class="row"><span>'+ar(count(n))+' مواضع</span><b>كمّل المراجعة ‹</b></span></button>':'<div class="box">تمت مراجعة الكل، الحمد لله.</div>')+
+  (n?'<button class="go" data-a="open" data-v="'+n.i+'" data-l="all"><small style="color:#d7ece3">وقفت هنا</small><span class="t">'+q(n.h)+'</span><span class="row"><span>'+wm(count(n))+'</span><b>كمّل المراجعة ‹</b></span></button>':'<div class="box">تمت مراجعة الكل، الحمد لله.</div>')+
   '</div><div class="hb"><b>كم مرة وردت؟</b><div class="grid">'+CB.map((x,k)=>'<button class="tile" data-a="list" data-v="c'+(k+1)+'"><span class="rose">'+ROSE+'<span>'+x[1]+'</span></span><b>'+x[0]+'</b><small>'+ar(c[k+1])+' تنزيلة</small></button>').join('')+'</div></div>'+
   '<div class="chips hc">'+[['new','الجديدة'],['sisters','الأخوات'],['rasm','الرسم'],['all','الكل']].map(([k,t])=>'<button data-a="list" data-v="'+k+'">'+t+'</button>').join('')+'</div></div>'+dock('home')},
 list(){const l=listItems(),max=view.max||50;return bar(listName(view.l),ar(l.length)+' تنزيلة')+'<div class="tabs">'+[['','الكل'],['ok','مصحح'],['p','متبقٍ'],['warn','ملاحظات']].map(([k,t])=>'<button data-a="tab" data-v="'+k+'" class="'+((view.tab||'')===k?'on':'')+'">'+t+'</button>').join('')+'</div>'+lis(l.slice(0,max).map(li).join(''))+(l.length>max?'<button class="btn sec" data-a="more" style="margin-top:10px">المزيد</button>':'')+(l.length?'':'<p class="mu" style="margin-top:20px">ما فيش تنزيلات هنا.</p>')+dock(view.l==='warn'?'note':'')},
 item(){const x=BY.get(view.i);if(!x)return bar('غير موجودة');const r=rev(x.i),p=pos(x.i);
   return'<div class="bar"><button class="ib" data-a="back" aria-label="إغلاق">✕</button><div style="text-align:center"><small>'+ar(p+1)+' من '+ar(ITEMS.length)+'</small></div><button class="ib" data-a="step" data-v="-1" aria-label="السابقة">›</button><button class="ib" data-a="step" data-v="1" aria-label="التالية">‹</button></div>'+
-  '<div class="card" id="card"><div class="ci"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+ar(count(x))+' مواضع'+(x.nw?' · جديد':'')+'</p>'+
+  '<div class="card" id="card"><div class="ci"><h1 class="title">'+q(x.h)+'</h1><p class="mu" style="text-align:center">'+wm(count(x))+(x.nw?' · جديد':'')+'</p>'+
   (r?'<p style="text-align:center;font-weight:700;color:'+(r.s==='ok'?'var(--green)':'var(--amt)')+'">'+(r.auto&&!r.by?(r.s==='ok'?'معتمدة في القديم لمطابقتها الدنفاسي':'من البرنامج القديم'):(r.s==='ok'?'صححها ':'ملاحظة من ')+esc(r.by||'مشرف بلا اسم')+' '+ago(r.at))+'</p>':'')+
-  (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box dal" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
+  (r&&r.s==='warn'&&r.n?'<div class="note">'+esc(r.n)+'</div>':'')+(x.k?'<div class="box dal" style="background:#fff;margin:8px 0;font:17px/2 Amiri,serif;white-space:pre-line">'+(x.kl?'<b style="display:block;font:700 13px/2 \'IBM Plex Sans Arabic\',system-ui;color:var(--green)">'+x.kl+'</b>':'')+esc(x.k.replace(/★/g,'\n'))+'</div>':'')+
   '</div><div class="oc'+(x.o.length>2?' many':'')+'">'+x.o.map(o=>'<div class="occ"><b>'+esc(o[0])+' · '+esc(o[1])+(o[4]>1?' · '+ar(o[4])+' مرات':'')+'</b>'+(o[3]?'<img decoding="async" '+(o[6]?'width="'+o[6][0]+'" height="'+o[6][1]+'" ':'')+'style="height:auto;width:'+(+o[5]||100)+'%" data-k="'+o[3]+'" alt="'+esc(o[2])+'">':'<p>'+esc(o[2])+'</p>')+'</div>').join('')+'</div></div>'+
   '<div class="acts"><button class="n" data-a="warn"><i>✎</i>فيها خطأ</button><button class="y" data-a="ok"><i>✓</i>صحيحة</button>'+(r?'<button data-a="undo"><i>↺</i>تراجع</button>':'<button data-a="skip"><i>‹</i>بعدين</button>')+'</div>'},
 surahs(){const m=new Map();ITEMS.forEach(x=>new Set(x.o.map(o=>o[0])).forEach(s=>m.set(s,(m.get(s)||0)+1)));
