@@ -361,12 +361,25 @@ document.addEventListener('submit',async e=>{
   }catch(err){toast('ما قدرتش نتصل بقاعدة البيانات')}finally{btn.disabled=false}
 });
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* لو نزل تحديث والتطبيق مفتوح: يعيد التحميل بروحه ويرجع لنفس الصفحة */
+let dataAt=0,newAt=0,seenAt=0;
+const ss={get:k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{sessionStorage.setItem(k,v)}catch(e){}},del:k=>{try{sessionStorage.removeItem(k)}catch(e){}}};
+const busy=()=>isOpen()||['add','search','login'].includes(view.p)||document.body.classList.contains('typing');
+async function fresh(){
+  if(document.hidden||!DATA)return;
+  if(Date.now()-seenAt>50000){seenAt=Date.now();try{const h=await fetch('data.json',{method:'HEAD',cache:'no-cache'});newAt=h.ok?Date.parse(h.headers.get('last-modified'))||0:0}catch(e){newAt=0}}
+  if(!newAt||!dataAt||newAt<=dataAt||busy()||ss.get('rv_up')===String(newAt))return;
+  ss.set('rv_up',String(newAt));if(ss.get('rv_up')!==String(newAt))return;
+  ss.set('rv_back',JSON.stringify({view:{...view,y:scrollY},stack}));location.reload();
+}
 (async()=>{
-  try{DATA=await(await fetch('data.json')).json()}catch(e){$('app').textContent='ما تحملتش البيانات، حدّث الصفحة.';return}
+  try{const f=await fetch('data.json',{cache:'no-cache'});dataAt=Date.parse(f.headers.get('last-modified'))||0;DATA=await f.json()}catch(e){$('app').textContent='ما تحملتش البيانات، حدّث الصفحة.';return}
   WM=new Map(DATA.words.split(' ').map((w,k)=>[w,String.fromCharCode(57344+k)]));
-  await sync();render();
+  await sync();
+  let y0=0;try{const b=JSON.parse(ss.get('rv_back')||'null');ss.del('rv_back');if(b&&me){stack=b.stack;view=b.view;y0=view.y||0;if(view.p==='item'&&!ITEMS.some(x=>String(x.i)===String(view.i))){view={p:'home'};y0=0}}}catch(e){}
+  render();if(y0)scrollTo(0,y0);
   const re=async()=>{if(document.hidden||!me||isOpen()||view.p==='add'||view.p==='search'||view.p==='login')return;const y=scrollY;const was=JSON.stringify([REV,USERS,LOG,ADDED,OLD,online]);await sync();if(was===JSON.stringify([REV,USERS,LOG,ADDED,OLD,online])||isOpen()||view.p==='add'||view.p==='search')return;render();scrollTo(0,y)};
-  setInterval(re,60000);document.addEventListener('visibilitychange',re);
+  const tick=async()=>{await fresh();re()};setInterval(tick,60000);document.addEventListener('visibilitychange',tick);
 })();
 </script>
 </body>
