@@ -11,7 +11,7 @@
 <title>مراجعة التنزيلات</title>
 <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-@font-face{font-family:Qaloon;src:url(qaloon.woff2?v=6) format("woff2");font-display:block}
+@font-face{font-family:Qaloon;src:url(qaloon.woff2?v=7) format("woff2");font-display:block}
 :root{--ink:#14201b;--mute:#56635d;--line:#dbe3df;--green:#0b6b4f;--tint:#eef5f1;--card:#f3f8f5;--am:#c4862b;--amt:#7a5214;--amb:#fbf1e1}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 body{font-family:'IBM Plex Sans Arabic',system-ui,sans-serif;background:#fff;color:var(--ink);font-size:14px}
@@ -124,7 +124,7 @@ const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;'
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const ld=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
 const sv=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const strip=s=>String(s||'').replace(/[\u0610-\u061a\u064b-\u065f\u06d6-\u06ed\u08a0-\u08ff\u0640\u0670\u0627\u0623\u0625\u0622\u0671]/g,'').replace(/ى/g,'ي').replace(/ة/g,'ه');
+const strip=s=>String(s||'').replace(/[\u0610-\u061a\u064b-\u065f\u06d6-\u06ed\u08a0-\u08ff\u0640\u0670\u0627\u0623\u0625\u0622\u0671]/g,'').replace(/[ى\u06d2]/g,'ي').replace(/ة/g,'ه');
 let DATA,ITEMS=[],BY=new Map(),WM,REV={},USERS={},LOG={},ADDED={},me=ld('rv_me'),view={p:'home'},stack=[],online=false;
 const WX=/[\u0610-\u061a\u0621-\u065f\u066e-\u06d3\u06d5-\u06ed\u06fa-\u06ff\u08a0-\u08ff\u200d]+/g;
 /* الخط يرسم نقطتين تحت الهمزة المكسورة، فنكتبها بلا سنّة منقوطة */
@@ -141,7 +141,9 @@ async function sync(){
   try{const o=await(await fetch(DB.replace('tanzilat_v2','tanzilat_app')+'/reviews.json')).json();if(o){OLDRAW=o;sv('rv_old',o)}}catch(e){OLDRAW=ld('rv_old')||OLDRAW}
   mapOld();build()}
 function build(){
-  ITEMS=DATA.items.concat(Object.entries(ADDED).map(([k,a])=>({i:'a_'+k,t:a.t,h:a.t,o:a.o||[],k:'',a:'',nw:1})));
+  /* إضافة مشرف دخلت البرنامج: تظهر مرة وحدة */
+  const nm=t=>strip(t).replace(/\s+/g,' ').trim(),inn=a=>DATA.items.some(x=>nm(x.t)===nm(a.t)&&(a.o||[]).every(o=>x.o.some(z=>nm(z[0])===nm(o[0]))));
+  ITEMS=DATA.items.concat(Object.entries(ADDED).filter(([,a])=>!inn(a)).map(([k,a])=>({i:'a_'+k,t:a.t,h:a.t,o:a.o||[],k:'',a:'',nw:1})));
   BY=new Map(ITEMS.map(x=>[String(x.i),x]))}
 const wm=n=>n===1?'موضع واحد':n===2?'موضعين':ar(n)+(n<11?' مواضع':' موضع');
 const count=x=>x.o.reduce((n,o)=>n+(o[4]||1),0);
